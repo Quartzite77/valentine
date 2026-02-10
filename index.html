@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine 💘</title>
+  <style>
+    :root{
+      --bg1:#120018;
+      --bg2:#2b0036;
+      --card:#fff8fb;
+      --accent:#ff3b7a;
+      --accent2:#ff7aa8;
+      --ink:#2a0b18;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 22px;
+      --font: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; margin:0; font-family:var(--font); color:#fff; }
+    body{
+      overflow:hidden;
+      background: radial-gradient(1200px 800px at 30% 20%, #3b004a 0%, transparent 50%),
+                  radial-gradient(900px 700px at 70% 70%, #4a002b 0%, transparent 55%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    /* Corazones */
+    #hearts{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,.25));
+    }
+    .heart{
+      position:absolute;
+      top:-10vh;
+      font-size: 18px;
+      opacity:.9;
+      animation: fall linear forwards;
+      transform: translateZ(0);
+      user-select:none;
+      will-change: transform, opacity;
+    }
+    @keyframes fall{
+      0% { transform: translate3d(var(--x,0px), -10vh, 0) rotate(var(--r,0deg)); opacity:0; }
+      10%{ opacity:.9; }
+      100%{ transform: translate3d(calc(var(--x,0px) + var(--drift, 60px)), 110vh, 0) rotate(calc(var(--r,0deg) + 240deg)); opacity:0; }
+    }
+
+    /* Layout */
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      z-index:1;
+    }
+    .panel{
+      width:min(720px, 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .screen{
+      padding:34px 26px;
+      display:none;
+      text-align:center;
+    }
+    .screen.active{ display:block; }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(34px, 5vw, 54px);
+      letter-spacing: .5px;
+    }
+    .subtitle{
+      margin:0 auto 22px;
+      max-width: 52ch;
+      opacity:.92;
+      font-size: clamp(15px, 2.3vw, 18px);
+      line-height:1.35;
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding:14px 20px;
+      border-radius: 999px;
+      font-weight: 750;
+      letter-spacing:.2px;
+      font-size: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(255,59,122,.28);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px) scale(1.02); filter:saturate(1.05); }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    .mini{
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow:none;
+      font-weight:700;
+    }
+
+    /* Sobre/carta */
+    .envelopeStage{
+      display:grid;
+      place-items:center;
+      padding: 10px 0 6px;
+    }
+    .envelope{
+      width:min(520px, 92%);
+      aspect-ratio: 16 / 11;
+      position:relative;
+      transform: translateZ(0);
+    }
+
+    .env-body{
+      position:absolute; inset:0;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffb3c8, #ff8fb1);
+      box-shadow: 0 18px 45px rgba(0,0,0,.25);
+      overflow:hidden; /* IMPORTANTE: oculta lo que no debe verse */
+    }
+    .env-body:before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(400px 260px at 25% 20%, rgba(255,255,255,.35), transparent 55%),
+                  radial-gradient(500px 320px at 80% 70%, rgba(255,255,255,.18), transparent 60%);
+      opacity:.9;
+    }
+
+    .env-bottom{
+      position:absolute; inset:0;
+      clip-path: polygon(0 45%, 50% 78%, 100% 45%, 100% 100%, 0 100%);
+      background: rgba(255,255,255,.18);
+      z-index: 2;
+      pointer-events:none;
+    }
+    .env-sides{
+      position:absolute; inset:0;
+      clip-path: polygon(0 45%, 50% 78%, 100% 45%, 50% 100%);
+      background: rgba(255,255,255,.22);
+      z-index: 3;
+      pointer-events:none;
+    }
+
+    /* Solapa superior */
+    .flap{
+      position:absolute; left:0; right:0;
+      height:52%;
+      top:0;
+      background: linear-gradient(180deg, #ff7aa8, #ff4f8b);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transform: rotateX(0deg);
+      transition: transform 800ms cubic-bezier(.2,.9,.2,1);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      z-index: 6; /* encima de todo */
+      backface-visibility: hidden;
+    }
+
+    /* Carta */
+    .letter{
+      position:absolute;
+      left:50%;
+      bottom: 10%;
+      width: 86%;
+      height: 78%;
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 14px 38px rgba(0,0,0,.22);
+      padding: 22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      z-index: 4;
+
+      /* CERRADO: no se ve y no se puede clickear */
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(26%);
+      transition: transform 900ms cubic-bezier(.2,.9,.2,1), opacity 260ms ease;
+    }
+
+    .letter small{
+      opacity:.7;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .question{
+      margin: 6px 0 0;
+      font-size: clamp(18px, 2.6vw, 26px);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .actions{
+      margin-top:auto;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+      padding-top: 10px;
+      position: relative;
+    }
+    .btn2{
+      cursor:pointer;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      min-width: 120px;
+      transition: transform .12s ease;
+    }
+    .btn2:active{ transform: scale(.98); }
+
+    .yes{
+      background: linear-gradient(135deg, #ff3b7a, #ff7aa8);
+      color:#fff;
+      border:0;
+    }
+    .no{
+      background: #ffffff;
+      border: 2px dashed rgba(255,59,122,.55);
+      color: #7a1134;
+      position: relative;
+    }
+
+    /* Estado abierto */
+    .opened .flap{ transform: rotateX(175deg); }
+    .opened .letter{
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(-18%) scale(1.02);
+    }
+
+    /* Pantalla final */
+    .bigYes{
+      font-size: clamp(30px, 4.8vw, 46px);
+      font-weight: 1000;
+      margin: 6px 0 10px;
+    }
+    .finalCard{
+      display:inline-block;
+      margin-top: 10px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      max-width: 58ch;
+      box-shadow: var(--shadow);
+    }
+    .spark{
+      font-size: 34px;
+      line-height: 1;
+      margin: 6px 0 0;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .heart{ animation: none; opacity:.35; }
+      .flap, .letter{ transition:none; }
+      .btn, .btn2{ transition:none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="hearts" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="panel" role="application" aria-label="Invitación Valentine">
+      <!-- Pantalla 1 -->
+      <div id="screen1" class="screen active">
+        <h1>Valentine 💘</h1>
+        <p class="subtitle">
+          Tengo una pregunta importante para ti… pero primero, dale a <b>Comenzar</b>.
+        </p>
+        <button id="startBtn" class="btn">Comenzar</button>
+      </div>
+
+      <!-- Pantalla 2 -->
+      <div id="screen2" class="screen">
+        <h1>Para ti 🌹</h1>
+        <p class="subtitle">Toca el sobre para abrir la carta.</p>
+
+        <div class="envelopeStage">
+          <div id="envelope" class="envelope" tabindex="0" role="button" aria-label="Abrir sobre">
+            <div class="env-body"></div>
+            <div class="env-bottom"></div>
+            <div class="env-sides"></div>
+            <div class="flap"></div>
+
+            <div class="letter" aria-live="polite">
+              <small>Con amor, hoy y siempre.</small>
+              <div class="question">¿Quieres ser mi Valentine por el resto de mi vida?</div>
+
+              <div class="actions">
+                <button id="yesBtn" class="btn2 yes">Sí 💖</button>
+                <button id="noBtn" class="btn2 no">No 😅</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="backBtn" class="btn mini" style="margin-top:12px;">← Volver</button>
+      </div>
+
+      <!-- Pantalla 3 -->
+      <div id="screen3" class="screen">
+        <h1 class="bigYes">¡SÍÍÍ! 💞</h1>
+        <div class="finalCard">
+          <p style="margin:0; font-size:18px; line-height:1.35;">
+            Prometo elegirte todos los días. <br/>
+            Hoy, mañana, y el resto de mi vida.
+          </p>
+          <div class="spark">✨💘✨</div>
+        </div>
+        <div style="margin-top:16px;">
+          <button id="restartBtn" class="btn mini">Repetir</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ----- Lluvia de corazones -----
+    const heartsLayer = document.getElementById("hearts");
+
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "heart";
+      const emojis = ["💖","💘","💗","💓","💕","💞","❤️"];
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+
+      const startX = Math.random() * 100; // vw
+      const size = 14 + Math.random() * 22; // px
+      const duration = 5.5 + Math.random() * 5.5; // sec
+      const drift = (Math.random() * 120 - 60); // px
+      const rot = (Math.random() * 40 - 20); // deg
+
+      el.style.left = startX + "vw";
+      el.style.fontSize = size + "px";
+      el.style.setProperty("--x", "0px");
+      el.style.setProperty("--drift", drift + "px");
+      el.style.setProperty("--r", rot + "deg");
+      el.style.animationDuration = duration + "s";
+
+      heartsLayer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
+
+    let heartTimer = setInterval(spawnHeart, 220);
+    for(let i=0;i<12;i++) setTimeout(spawnHeart, i*80);
+
+    // ----- Navegación de pantallas -----
+    const s1 = document.getElementById("screen1");
+    const s2 = document.getElementById("screen2");
+    const s3 = document.getElementById("screen3");
+
+    function show(screen){
+      [s1,s2,s3].forEach(s => s.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => show(s2));
+
+    const envelope = document.getElementById("envelope");
+    const letter = envelope.querySelector(".letter");
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      envelope.classList.remove("opened");
+      resetNoButton();
+      show(s1);
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      envelope.classList.remove("opened");
+      resetNoButton();
+      show(s1);
+    });
+
+    // ----- Abrir/Cerrar sobre -----
+    function toggleEnvelope(){
+      envelope.classList.toggle("opened");
+    }
+    envelope.addEventListener("click", toggleEnvelope);
+    envelope.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        toggleEnvelope();
+      }
+    });
+
+    // Evita que al clicar dentro de la carta se cierre/abra el sobre
+    letter.addEventListener("click", (e) => e.stopPropagation());
+
+    // ----- Botones Sí / No -----
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+
+    let noAttempts = 0;
+    const maxDodges = 4;
+
+    yesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToYes();
+    });
+
+    // SOLO con click (no hover)
+    noBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleNo();
+    });
+
+    function handleNo(){
+      // si ya se rindió, actúa como Sí
+      if(noAttempts >= maxDodges){
+        goToYes();
+        return;
+      }
+
+      dodge();
+      noAttempts++;
+
+      if(noAttempts === maxDodges){
+        noBtn.textContent = "Ok ok, Sí 😳";
+        noBtn.classList.remove("no");
+        noBtn.classList.add("yes");
+
+        // vuelve al lugar
+        noBtn.style.position = "relative";
+        noBtn.style.left = "";
+        noBtn.style.top  = "";
+      }
+    }
+
+    function dodge(){
+      const actions = envelope.querySelector(".actions");
+      const rect = actions.getBoundingClientRect();
+
+      const padding = 10;
+      const maxX = rect.width  - noBtn.offsetWidth  - padding*2;
+      const maxY = rect.height - noBtn.offsetHeight - padding*2;
+
+      const x = padding + Math.random() * Math.max(0, maxX);
+      const y = padding + Math.random() * Math.max(0, maxY);
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    function resetNoButton(){
+      noAttempts = 0;
+      noBtn.textContent = "No 😅";
+      noBtn.classList.remove("yes");
+      noBtn.classList.add("no");
+      noBtn.style.position = "relative";
+      noBtn.style.left = "";
+      noBtn.style.top  = "";
+    }
+
+    function goToYes(){
+      clearInterval(heartTimer);
+      heartTimer = setInterval(spawnHeart, 80);
+
+      setTimeout(() => {
+        clearInterval(heartTimer);
+        heartTimer = setInterval(spawnHeart, 220);
+      }, 1600);
+
+      show(s3);
+    }
+  </script>
+</body>
+</html>
